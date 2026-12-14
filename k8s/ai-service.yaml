@@ -49,22 +49,24 @@ spec:
               path: /health
               port: 8086
             initialDelaySeconds: 10
-            periodSeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /health
               port: 8086
             initialDelaySeconds: 30
-            periodSeconds: 15
-            failureThreshold: 5
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             limits:
               memory: "384Mi"
               cpu: "500m"
             requests:
               memory: "160Mi"
-              cpu: "50m"
+              cpu: "10m"
 ---
 apiVersion: v1
 kind: Service

@@ -36,19 +36,22 @@ spec:
               port: 9200
             initialDelaySeconds: 20
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /_cluster/health
               port: 9200
-            initialDelaySeconds: 45
+            initialDelaySeconds: 90
             periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             limits:
               memory: "640Mi"
               cpu: "1000m"
             requests:
               memory: "384Mi"
-              cpu: "100m"
+              cpu: "20m"
 ---
 apiVersion: v1
 kind: Service

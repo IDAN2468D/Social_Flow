@@ -66,7 +66,7 @@ spec:
               cpu: "1000m"
             requests:
               memory: "256Mi"
-              cpu: "100m"
+              cpu: "20m"
 ---
 apiVersion: v1
 kind: Service

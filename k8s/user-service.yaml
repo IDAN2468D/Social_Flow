@@ -43,27 +43,34 @@ spec:
                 configMapKeyRef:
                   name: socialflow-config
                   key: JWT_SECRET
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 36
           readinessProbe:
             httpGet:
               path: /actuator/health
               port: 8081
-            initialDelaySeconds: 20
-            periodSeconds: 5
-            failureThreshold: 12
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
           livenessProbe:
             httpGet:
               path: /actuator/health
               port: 8081
-            initialDelaySeconds: 60
-            periodSeconds: 15
-            failureThreshold: 5
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             limits:
               memory: "384Mi"
               cpu: "500m"
             requests:
               memory: "160Mi"
-              cpu: "50m"
+              cpu: "10m"
 ---
 apiVersion: v1
 kind: Service
