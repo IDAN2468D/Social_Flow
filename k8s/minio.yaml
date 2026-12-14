@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: minio
+  namespace: socialflow
   labels:
     app: minio
 spec:
@@ -16,9 +17,9 @@ spec:
     spec:
       containers:
         - name: minio
-          image: minio/minio:RELEASE.2024-05-10T01-41-38Z
-          command:
-            - minio
+          image: minio/minio:latest
+          imagePullPolicy: IfNotPresent
+          args:
             - server
             - /data
             - --console-address
@@ -31,27 +32,43 @@ spec:
               value: "minioadmin"
             - name: MINIO_ROOT_PASSWORD
               value: "minioadminpassword"
+          readinessProbe:
+            httpGet:
+              path: /minio/health/live
+              port: 9000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /minio/health/live
+              port: 9000
+            initialDelaySeconds: 15
+            periodSeconds: 15
           resources:
             limits:
-              memory: "512Mi"
+              memory: "320Mi"
               cpu: "500m"
             requests:
-              memory: "256Mi"
-              cpu: "250m"
+              memory: "128Mi"
+              cpu: "25m"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: minio
+  namespace: socialflow
   labels:
     app: minio
 spec:
+  type: NodePort
   ports:
     - name: api
       port: 9000
       targetPort: 9000
+      nodePort: 30900
     - name: console
       port: 9001
       targetPort: 9001
+      nodePort: 30901
   selector:
     app: minio

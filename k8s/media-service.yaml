@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: media-service
+  namespace: socialflow
   labels:
     app: media-service
 spec:
@@ -16,11 +17,18 @@ spec:
     spec:
       containers:
         - name: media-service
-          image: socialflow/media-service:latest
+          image: social_flow-media-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8084
           env:
+            - name: JAVA_TOOL_OPTIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: socialflow-config
+                  key: JAVA_TOOL_OPTIONS
+            - name: SERVER_PORT
+              value: "8084"
             - name: AWS_S3_ENDPOINT
               valueFrom:
                 configMapKeyRef:
@@ -30,7 +38,7 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: socialflow-config
-                  key: S3_ENDPOINT
+                  key: S3_PUBLIC_ENDPOINT
             - name: AWS_S3_BUCKET
               valueFrom:
                 configMapKeyRef:
@@ -40,35 +48,43 @@ spec:
               value: "minioadmin"
             - name: AWS_SECRET_ACCESS_KEY
               value: "minioadminpassword"
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: socialflow-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
             - name: JWT_SECRET
               valueFrom:
                 configMapKeyRef:
                   name: socialflow-config
                   key: JWT_SECRET
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8084
-            initialDelaySeconds: 30
-            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /actuator/health
               port: 8084
-            initialDelaySeconds: 15
+            initialDelaySeconds: 20
             periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 5
           resources:
             limits:
-              memory: "512Mi"
+              memory: "384Mi"
               cpu: "500m"
             requests:
-              memory: "256Mi"
-              cpu: "250m"
+              memory: "160Mi"
+              cpu: "50m"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: media-service
+  namespace: socialflow
   labels:
     app: media-service
 spec:

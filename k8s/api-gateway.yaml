@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api-gateway
+  namespace: socialflow
   labels:
     app: api-gateway
 spec:
@@ -16,57 +17,69 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: socialflow/api-gateway:latest
+          image: social_flow-api-gateway:latest
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8080
+            - containerPort: 8088
           env:
-            - name: USER_SERVICE_URL
+            - name: JAVA_TOOL_OPTIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: socialflow-config
+                  key: JAVA_TOOL_OPTIONS
+            - name: USER_SERVICE_URI
               value: "http://user-service:8081"
-            - name: POST_SERVICE_URL
+            - name: POST_SERVICE_URI
               value: "http://post-service:8082"
-            - name: FEED_SERVICE_URL
+            - name: FEED_SERVICE_URI
               value: "http://feed-service:8083"
-            - name: MEDIA_SERVICE_URL
+            - name: MEDIA_SERVICE_URI
               value: "http://media-service:8084"
-            - name: NOTIFICATION_SERVICE_URL
+            - name: NOTIFICATION_SERVICE_URI
               value: "http://notification-service:8085"
+            - name: NOTIFICATION_SERVICE_WS_URI
+              value: "ws://notification-service:8085"
+            - name: AI_SERVICE_URI
+              value: "http://ai-service:8086"
             - name: JWT_SECRET
               valueFrom:
                 configMapKeyRef:
                   name: socialflow-config
                   key: JWT_SECRET
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8088
             initialDelaySeconds: 15
             periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8088
+            initialDelaySeconds: 45
+            periodSeconds: 15
+            failureThreshold: 5
           resources:
             limits:
-              memory: "512Mi"
+              memory: "384Mi"
               cpu: "500m"
             requests:
-              memory: "256Mi"
-              cpu: "250m"
+              memory: "160Mi"
+              cpu: "50m"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: api-gateway
+  namespace: socialflow
   labels:
     app: api-gateway
 spec:
-  type: NodePort
+  type: LoadBalancer
   ports:
-    - port: 8080
-      targetPort: 8080
+    - port: 8088
+      targetPort: 8088
       nodePort: 30088
   selector:
     app: api-gateway
