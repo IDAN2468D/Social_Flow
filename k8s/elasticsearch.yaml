@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: elasticsearch
+  namespace: socialflow
   labels:
     app: elasticsearch
 spec:
@@ -16,7 +17,8 @@ spec:
     spec:
       containers:
         - name: elasticsearch
-          image: elasticsearch:8.13.4
+          image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9200
           env:
@@ -24,20 +26,35 @@ spec:
               value: "single-node"
             - name: xpack.security.enabled
               value: "false"
+            - name: xpack.ml.enabled
+              value: "false"
             - name: ES_JAVA_OPTS
-              value: "-Xms512m -Xmx512m"
+              value: "-Xms256m -Xmx256m"
+          readinessProbe:
+            httpGet:
+              path: /_cluster/health
+              port: 9200
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_cluster/health
+              port: 9200
+            initialDelaySeconds: 45
+            periodSeconds: 15
           resources:
             limits:
-              memory: "1Gi"
+              memory: "640Mi"
               cpu: "1000m"
             requests:
-              memory: "512Mi"
-              cpu: "500m"
+              memory: "384Mi"
+              cpu: "100m"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: elasticsearch
+  namespace: socialflow
   labels:
     app: elasticsearch
 spec:

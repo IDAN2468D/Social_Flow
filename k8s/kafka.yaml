@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kafka
+  namespace: socialflow
   labels:
     app: kafka
 spec:
@@ -16,7 +17,8 @@ spec:
     spec:
       containers:
         - name: kafka
-          image: apache/kafka:3.7.0
+          image: apache/kafka:3.8.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9092
           env:
@@ -44,18 +46,33 @@ spec:
               value: "0"
             - name: KAFKA_NUM_PARTITIONS
               value: "3"
+            - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
+              value: "true"
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms256m -Xmx320m"
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 30
+            periodSeconds: 15
           resources:
             limits:
-              memory: "1Gi"
+              memory: "640Mi"
               cpu: "1000m"
             requests:
-              memory: "512Mi"
-              cpu: "500m"
+              memory: "256Mi"
+              cpu: "100m"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: kafka
+  namespace: socialflow
   labels:
     app: kafka
 spec:

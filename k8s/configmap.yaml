@@ -2,10 +2,27 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: socialflow-config
+  namespace: socialflow
 data:
-  SPRING_PROFILES_ACTIVE: "prod"
   JWT_SECRET: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
   KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
   ELASTICSEARCH_URIS: "http://elasticsearch:9200"
   S3_ENDPOINT: "http://minio:9000"
+  S3_PUBLIC_ENDPOINT: "http://localhost:30900"
   S3_BUCKET: "socialflow-media"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
+  JAVA_TOOL_OPTIONS: "-XX:+UseSerialGC -Xms64m -Xmx160m -XX:MaxMetaspaceSize=96m"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  namespace: socialflow
+data:
+  init-db.sql: |
+    SELECT 'CREATE DATABASE post_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'post_db')\gexec
+    SELECT 'CREATE DATABASE feed_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'feed_db')\gexec
+    SELECT 'CREATE DATABASE user_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'user_db')\gexec
+    SELECT 'CREATE DATABASE notification_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'notification_db')\gexec
+    SELECT 'CREATE DATABASE chat_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'chat_db')\gexec
+    SELECT 'CREATE DATABASE story_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'story_db')\gexec
