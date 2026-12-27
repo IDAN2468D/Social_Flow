@@ -5,10 +5,15 @@
 # ==============================================================================
 
 databases:
-  - name: socialflow-postgres
+  # NOTE (2026-12-27): the original free database (socialflow-postgres)
+  # expired and was suspended, crash-looping the services. It was replaced
+  # by socialflow-db (free, Oregon). Free databases expire after 30 days -
+  # upgrade or replace before 2027-01-26.
+  - name: socialflow-db
     databaseName: socialflow_db
     user: socialflow
     plan: free
+    region: oregon
 
 envVarGroups:
   - name: socialflow-shared-env
@@ -136,23 +141,23 @@ services:
           property: hostport
       - key: DB_HOST
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: database
       - key: DB_USER
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: password
 
   # 4. Post, Poll & Reactions Service (Spring Boot 3)
@@ -173,23 +178,23 @@ services:
           property: hostport
       - key: DB_HOST
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: database
       - key: DB_USER
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: password
 
   # 5. Feed & Elasticsearch Search Service (Spring Boot 3)
@@ -215,23 +220,23 @@ services:
           property: hostport
       - key: DB_HOST
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: database
       - key: DB_USER
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: password
 
   # 6. Media & S3 / MinIO Presigned URL Service (Spring Boot 3)
@@ -264,23 +269,23 @@ services:
           property: hostport
       - key: DB_HOST
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: database
       - key: DB_USER
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: socialflow-postgres
+          name: socialflow-db
           property: password
 
   # 8. AI Agent (LangGraph) & RAG Service (FastAPI)
