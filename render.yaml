@@ -1,24 +1,17 @@
 # ==============================================================================
 # SocialFlow — Render Blueprint (Infrastructure as Code)
-# Deploy all 8 microservices + Managed PostgreSQL in one click:
+# Deploy all 8 microservices in one click (PostgreSQL is external Neon):
 # https://render.com/deploy?repo=https://github.com/IDAN2468D/Social_Flow
 # ==============================================================================
 
-databases:
-  # NOTE (2026-12-27): the original free database (socialflow-postgres)
-  # expired and was suspended, crash-looping the services. It was replaced
-  # by socialflow-db (free, Oregon). Free databases expire after 30 days -
-  # upgrade or replace before 2027-01-26.
-  - name: socialflow-db
-    databaseName: socialflow_db
-    user: socialflow
-    plan: free
-    region: oregon
+# PostgreSQL: external Neon Free (project socialflow, Oregon) since 2027-01-01.
+# Render free databases expire after 30 days, so no databases: block here.
+# Set SPRING_DATASOURCE_* in the Render Dashboard per service (sync: false).
 
 envVarGroups:
   - name: socialflow-shared-env
     envVars:
-      # Cap HikariCP pool per service for Render Free PostgreSQL connection limits
+      # Cap HikariCP pool per service for Neon Free connection limits
       - key: DB_POOL_SIZE
         value: "2"
 
@@ -139,26 +132,13 @@ services:
           type: pserv
           name: socialflow-kafka
           property: hostport
-      - key: DB_HOST
-        fromDatabase:
-          name: socialflow-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: socialflow-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: socialflow-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: socialflow-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: socialflow-db
-          property: password
+      # Neon PostgreSQL (set in Render Dashboard, never commit secrets)
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
 
   # 4. Post, Poll & Reactions Service (Spring Boot 3)
   - type: web
@@ -176,26 +156,13 @@ services:
           type: pserv
           name: socialflow-kafka
           property: hostport
-      - key: DB_HOST
-        fromDatabase:
-          name: socialflow-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: socialflow-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: socialflow-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: socialflow-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: socialflow-db
-          property: password
+      # Neon PostgreSQL (set in Render Dashboard, never commit secrets)
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
 
   # 5. Feed & Elasticsearch Search Service (Spring Boot 3)
   - type: web
@@ -218,26 +185,13 @@ services:
           type: pserv
           name: socialflow-kafka
           property: hostport
-      - key: DB_HOST
-        fromDatabase:
-          name: socialflow-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: socialflow-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: socialflow-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: socialflow-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: socialflow-db
-          property: password
+      # Neon PostgreSQL (set in Render Dashboard, never commit secrets)
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
 
   # 6. Media & S3 / MinIO Presigned URL Service (Spring Boot 3)
   - type: web
@@ -267,26 +221,13 @@ services:
           type: pserv
           name: socialflow-kafka
           property: hostport
-      - key: DB_HOST
-        fromDatabase:
-          name: socialflow-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: socialflow-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: socialflow-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: socialflow-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: socialflow-db
-          property: password
+      # Neon PostgreSQL (set in Render Dashboard, never commit secrets)
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
 
   # 8. AI Agent (LangGraph) & RAG Service (FastAPI)
   - type: web
